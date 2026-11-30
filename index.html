@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1f5ee0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>오늘의 두뇌 산수</title>
+<style>
+  :root{
+    --blue:#1f5ee0;
+    --blue-dark:#1749b8;
+    --blue-soft:#e8f0fe;
+    --green:#12894f;
+    --green-soft:#e3f6e8;
+    --ink:#10203c;
+    --muted:#5b6b86;
+    --bg:#eef3fb;
+    --line:#cfdcf3;
+    --radius:22px;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", Roboto, "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg); color:var(--ink);
+    overflow:hidden; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-text-size-adjust:100%;
+  }
+  #app{ position:fixed; inset:0; }
+  .screen{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+  .off{ display:none !important; }
+
+  /* ---------- ① 시작 화면 ---------- */
+  .start-scroll{
+    flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    display:flex; flex-direction:column;
+    padding-bottom:4px;
+  }
+  .start-inner{
+    margin:auto 0;
+    display:flex; flex-direction:column; gap:12px;
+    width:100%;
+  }
+  .hero{
+    background:linear-gradient(160deg, #2a6bf2, #1a49bd);
+    color:#fff; border-radius:var(--radius); padding:16px 18px 18px;
+    box-shadow:0 6px 18px rgba(26,73,189,.22);
+  }
+  .hero h1{ margin:0; font-size:clamp(24px,7vw,30px); letter-spacing:-.02em; }
+  .hero p{ margin:6px 0 0; font-size:clamp(14px,4vw,16px); opacity:.92; }
+
+  .panel{
+    background:#fff; border-radius:var(--radius); padding:14px 14px 16px;
+    box-shadow:0 2px 10px rgba(20,50,110,.06);
+  }
+  .panel h2{
+    margin:0 0 8px; font-size:clamp(15px,4.2vw,17px); font-weight:800; color:#20406f;
+  }
+  .panel h2:not(:first-child){ margin-top:16px; }
+  .panel h2 span{ font-weight:600; color:var(--muted); font-size:.88em; }
+
+  .chips{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .chip{
+    appearance:none; border:2px solid #d5def0; background:#f8fafd; color:#22334f;
+    border-radius:14px; padding:11px 4px; font-family:inherit;
+    font-size:clamp(14px,4vw,16px); font-weight:700; line-height:1.2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    min-height:58px; cursor:pointer; transition:background .12s, border-color .12s, transform .08s;
+  }
+  .chip small{ font-size:.78em; font-weight:600; color:var(--muted); }
+  .chip:active{ transform:scale(.97); }
+  .chip.sel{ background:var(--blue-soft); border-color:var(--blue); color:var(--blue-dark); }
+  .chip.sel small{ color:var(--blue-dark); opacity:.75; }
+  .chip.sel.level{ background:var(--green-soft); border-color:#17a45e; color:#0f7a44; }
+  .chip.sel.level small{ color:#0f7a44; opacity:.8; }
+
+  .start-btn{
+    appearance:none; border:0; font-family:inherit; cursor:pointer;
+    background:var(--blue); color:#fff; border-radius:18px;
+    padding:18px 12px; font-size:clamp(20px,5.6vw,24px); font-weight:900; letter-spacing:-.01em;
+    box-shadow:0 6px 16px rgba(31,94,224,.28);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .start-btn:active{ transform:scale(.985); background:var(--blue-dark); }
+  .save-note{ margin:0; text-align:center; font-size:13px; color:var(--muted); }
+
+  /* ---------- ② 문제 풀이 화면 ---------- */
+  .qtop{
+    display:flex; align-items:center; gap:8px;
+    font-size:clamp(14px,3.9vw,17px); padding:2px 2px 6px;
+  }
+  .qtop .prog{ font-weight:800; color:#20406f; white-space:nowrap; }
+  .qtop .prog b{ color:var(--blue); font-size:1.08em; }
+  .badge{
+    background:var(--green-soft); color:#0f7a44; border-radius:999px;
+    padding:5px 11px; font-weight:800; font-size:.88em; white-space:nowrap;
+  }
+  .link-btn{
+    margin-left:auto; appearance:none; font-family:inherit; cursor:pointer;
+    background:#fff; border:1.5px solid var(--line); color:#3a4a63;
+    border-radius:10px; padding:6px 10px; font-size:.86em; font-weight:700;
+  }
+  .bar{ height:5px; background:#dbe4f5; border-radius:999px; overflow:hidden; margin:0 2px 8px; }
+  .bar i{ display:block; height:100%; width:0%; background:var(--blue); border-radius:999px; transition:width .25s; }
+
+  #cardWrap{ position:relative; flex:1; min-height:0; }
+  #card{
+    position:absolute; inset:0;
+    background:#fff; border:2px solid var(--line); border-radius:var(--radius);
+    box-shadow:0 2px 10px rgba(20,50,110,.06);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:clamp(2px,1.2vh,10px);
+    padding-bottom:3%;
+    overflow:hidden; touch-action:none;
+  }
+  .hint{
+    position:absolute; top:8px; left:12px; right:12px; text-align:center;
+    font-size:clamp(11px,3vw,13px); color:#8d9cb5; font-weight:600; pointer-events:none;
+  }
+  /* ---- 세로셈·가로식 + 자릿수 칸 ---- */
+  .sheet{
+    position:relative; z-index:2; pointer-events:none;
+    --cw: clamp(50px, 14.5vw, 78px);
+    --numfs: clamp(30px, min(7.2vh, 13vw), 52px);
+    display:flex; align-items:center; justify-content:center;
+    margin-top:6px;
+  }
+  .sheet-table{
+    border-collapse:collapse; table-layout:fixed; margin:0 auto;
+    font-size:var(--numfs);
+    width:calc(var(--numfs) * .95 + var(--cols, 2) * var(--cw));
+  }
+  .sheet-table td{
+    padding:0; margin:0; text-align:center;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum";
+  }
+  .sheet-table td.opcell{
+    width:calc(var(--numfs) * .95); font-size:1em; font-weight:700; color:#3d5375; line-height:1.15;
+  }
+  .sheet-table td.dcell{
+    width:var(--cw); font-size:1em; font-weight:800; color:#0d1b33; line-height:1.15;
+  }
+  .sheet-table tr.memote td{ height:clamp(24px,3.3vh,31px); }
+  .sheet-table tr.ruletd td{ padding:.12em 0 .10em; }
+  .sheet-table .vrule{ height:.075em; min-height:3px; background:#12233f; border-radius:2px; }
+
+  .memo{
+    pointer-events:auto; -webkit-appearance:none; appearance:none; cursor:pointer;
+    font-family:inherit; font-size:clamp(13px,3.4vw,16px); font-weight:900;
+    width:clamp(30px,72%,48px); height:clamp(23px,3.2vh,30px);
+    border:1.5px dashed #e2cda8; background:#fffdf8; color:#b07c1e;
+    border-radius:9px; line-height:1; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:background .1s, border-color .1s;
+  }
+  .memo.on{ border-style:solid; border-color:#d9a13f; background:#fdeecd; color:#8a5c03; }
+  .memo:active{ transform:scale(.94); }
+
+  td.acellt{ width:var(--cw); }
+  .hcells{ display:flex; align-items:stretch; }
+  .acell{
+    pointer-events:auto; -webkit-appearance:none; appearance:none; cursor:pointer;
+    font-family:inherit; font-size:1em; font-weight:900; line-height:1;
+    width:var(--cw); flex:0 0 auto;
+    height:clamp(50px,calc(var(--cw) * .95),76px);
+    border:2px solid #c3d4ee; background:#f8fbff; color:#14419c;
+    padding:0; display:flex; align-items:center; justify-content:center;
+    transition:background .12s, border-color .12s;
+  }
+  .acell.sel{ background:var(--blue-soft); border-color:var(--blue); box-shadow:inset 0 0 0 3px var(--blue); }
+  .acell:active{ background:#eaf1fd; }
+  td.acellt:first-of-type .acell{ border-top-left-radius:10px; border-bottom-left-radius:10px; }
+  td.acellt:last-of-type .acell{ border-top-right-radius:10px; border-bottom-right-radius:10px; }
+
+  .sheet.horiz{ gap:.16em; font-weight:800; color:#0d1b33; }
+  .sheet.horiz .hpart{ font-size:var(--numfs); font-weight:800; line-height:1.1; }
+  .sheet.horiz .hpart.op{ color:#3d5375; font-weight:700; }
+  .sheet.horiz .acell{ border-radius:10px; }
+  .sheet.horiz .hcells{ margin-left:8px; }
+  .sheet.horiz .acell + .acell{ margin-left:6px; }
+
+  #ink{
+    position:absolute; inset:0; width:100%; height:100%;
+    touch-action:none; pointer-events:none; z-index:3;
+    opacity:1; transition:opacity .28s ease;
+  }
+  #ink.fade{ opacity:0; }
+
+  /* 피드백 */
+  .feedback{
+    position:absolute; inset:0; border-radius:var(--radius);
+    background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:clamp(6px,1.4vh,14px); padding:18px 16px; text-align:center;
+    border:2px solid var(--line); z-index:5;
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{ from{ opacity:0; transform:scale(.985); } to{ opacity:1; transform:none; } }
+  .feedback .mark{ font-size:clamp(48px,11vh,72px); line-height:1; }
+  .feedback.ok .mark{ color:#12a35c; }
+  .feedback.no .mark{ color:#d4560f; }
+  .feedback .msg{ font-size:clamp(20px,5.4vw,27px); font-weight:900; letter-spacing:-.01em; }
+  .feedback.ok .msg{ color:#0f7a44; }
+  .feedback.no .msg{ color:#c2560f; }
+  .feedback .sub{ font-size:clamp(14px,3.9vw,17px); color:var(--muted); font-weight:700; }
+  .feedback .next{
+    appearance:none; border:0; cursor:pointer; font-family:inherit;
+    background:var(--blue); color:#fff; border-radius:16px;
+    padding:15px 26px; font-size:clamp(18px,4.8vw,21px); font-weight:900;
+    margin-top:2px; box-shadow:0 5px 14px rgba(31,94,224,.26); min-width:190px;
+  }
+  .feedback .next:active{ transform:scale(.985); background:var(--blue-dark); }
+
+  /* 하단 버튼·숫자판 */
+  .qbtns{
+    display:grid; grid-template-columns:1fr 1.4fr; gap:10px;
+    height:clamp(52px,8.2vh,68px); margin-top:10px;
+  }
+  .btn{
+    appearance:none; border:0; cursor:pointer; font-family:inherit;
+    border-radius:16px; font-size:clamp(18px,4.9vw,22px); font-weight:900;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn:active{ transform:scale(.985); }
+  .btn-gray{ background:#e6ebf5; color:#33445e; }
+  .btn-green{ background:var(--green); color:#fff; box-shadow:0 5px 14px rgba(18,137,79,.24); }
+  .btn-blue{ background:var(--blue); color:#fff; box-shadow:0 5px 14px rgba(31,94,224,.24); }
+
+  .pad{
+    display:grid; grid-template-columns:repeat(6,1fr); gap:6px;
+    margin-top:8px;
+  }
+  .pad button{
+    appearance:none; border:1.5px solid #dae2f2; background:#fff; color:#1c2a44;
+    font-family:inherit; font-size:clamp(18px,4.8vw,22px); font-weight:800;
+    border-radius:12px; height:clamp(38px,5.6vh,46px); cursor:pointer;
+  }
+  .pad button:active{ background:#eaf1fd; }
+  .pad .back{ color:#4a5c78; }
+
+  /* ---------- ③ 결과 화면 ---------- */
+  .result-scroll{
+    flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .result-card{
+    background:#fff; border-radius:var(--radius); padding:22px 18px;
+    text-align:center; box-shadow:0 2px 10px rgba(20,50,110,.06);
+  }
+  .result-card .emoji{ font-size:52px; line-height:1; }
+  .result-card h2{
+    margin:10px 0 6px; font-size:clamp(20px,5.4vw,26px); line-height:1.34; color:var(--blue-dark);
+  }
+  .result-card p{ margin:0; font-size:clamp(15px,4vw,17px); color:#3f4f68; font-weight:700; line-height:1.5; }
+  .wrong-card{
+    background:#fff; border-radius:var(--radius); padding:14px 16px 16px;
+    box-shadow:0 2px 10px rgba(20,50,110,.06);
+  }
+  .wrong-card h3{ margin:0 0 10px; font-size:clamp(15px,4.2vw,17px); color:#20406f; }
+  .wrong-card ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .wrong-card li{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    background:#f6f9ff; border-radius:12px; padding:10px 12px;
+    font-size:clamp(16px,4.4vw,19px); font-weight:800; font-variant-numeric:tabular-nums;
+  }
+  .wrong-card li .expr{ color:#0d1b33; }
+  .wrong-card li .got{ color:#a1552a; font-size:.82em; font-weight:700; }
+  .result-btns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; height:clamp(56px,8.6vh,70px); }
+  .result-btns .btn{ width:100%; }
+
+  @media (max-height:680px){
+    .hint{ display:none; }
+    .sheet{ margin-top:0; }
+    .panel h2:not(:first-child){ margin-top:12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ① 시작 화면 -->
+  <section id="scr-start" class="screen">
+    <div class="start-scroll">
+      <div class="start-inner">
+      <header class="hero">
+        <h1>오늘의 두뇌 산수</h1>
+        <p>천천히 한 문제씩 풀어 보세요</p>
+      </header>
+      <div class="panel">
+        <h2>1. 어떤 문제를 풀까요?</h2>
+        <div class="chips" id="typeChips"></div>
+        <h2>2. 난이도 <span>(기본: 중간)</span></h2>
+        <div class="chips" id="levelChips"></div>
+        <h2>3. 문제 개수</h2>
+        <div class="chips" id="countChips"></div>
+      </div>
+      <button class="start-btn" id="btnStart">문제 풀기 시작 <span aria-hidden="true">▶</span></button>
+      <p class="save-note">선택한 설정은 자동으로 저장됩니다</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 문제 풀이 화면 -->
+  <section id="scr-quiz" class="screen off">
+    <div class="qtop">
+      <span class="prog"><b id="progNow">1</b> / <span id="progAll">10</span> 문제</span>
+      <span class="badge" id="badge">덧셈 2줄 · 중간</span>
+      <button class="link-btn" id="btnHome">처음으로</button>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div id="cardWrap">
+      <div id="card">
+        <div class="hint" id="hint">오른쪽 1의 자리 칸부터 채워져요 · 화면 빈 곳에 써도 됩니다</div>
+        <div id="sheet" class="sheet"></div>
+        <canvas id="ink"></canvas>
+      </div>
+      <div id="feedback" class="feedback off"></div>
+    </div>
+    <div class="qbtns">
+      <button id="btnErase" class="btn btn-gray">지우기</button>
+      <button id="btnCheck" class="btn btn-green">정답 확인</button>
+    </div>
+    <div class="pad" id="pad"></div>
+  </section>
+
+  <!-- ③ 결과 화면 -->
+  <section id="scr-result" class="screen off">
+    <div class="result-scroll">
+      <div class="result-card">
+        <div class="emoji" id="resEmoji">🎉</div>
+        <h2 id="resScore"></h2>
+        <p id="resMsg"></p>
+      </div>
+      <div class="wrong-card" id="resWrongCard">
+        <h3>틀린 문제 다시 보기</h3>
+        <ul id="resWrong"></ul>
+      </div>
+      <div class="result-btns">
+        <button id="btnAgain" class="btn btn-blue">다시 풀기</button>
+        <button id="btnHome2" class="btn btn-gray">처음으로</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   0. 기본 상수
+   ========================================================= */
+var TYPES = [
+  { id:'add2', label:'덧셈 (2줄)', badge:'덧셈 2줄' },
+  { id:'add3', label:'덧셈 (3줄)', badge:'덧셈 3줄' },
+  { id:'sub',  label:'뺄셈',       badge:'뺄셈'    },
+  { id:'mul',  label:'곱셈',       badge:'곱셈'    },
+  { id:'div',  label:'나눗셈',     badge:'나눗셈'  },
+  { id:'mix',  label:'혼합형',     badge:'혼합형'  }
+];
+var LEVELS = [
+  { id:'easy', label:'기본', sub:'초1' },
+  { id:'mid',  label:'중간', sub:'초2' },
+  { id:'hard', label:'고급', sub:'초3' }
+];
+var COUNTS = [5, 10, 20];
+var STORE_KEY = 'mathHelper.settings.v1';
+var SINGLE_TYPES = ['add2','add3','sub','mul','div'];
+
+function rnd(n){ return Math.floor(Math.random()*n); }
+function ri(min,max){ return min + Math.floor(Math.random()*(max-min+1)); }
+function pick(a){ return a[rnd(a.length)]; }
+function levelLabel(id){ for (var i=0;i<LEVELS.length;i++) if (LEVELS[i].id===id) return LEVELS[i].label; return ''; }
+function typeLabel(id){ for (var i=0;i<TYPES.length;i++) if (TYPES[i].id===id) return TYPES[i].badge; return ''; }
+
+/* =========================================================
+   1. 문제 생성기
+   ========================================================= */
+function makeAdd2(level){
+  var a, b;
+  if (level === 'easy'){
+    // 두 자리 이내, 받아올림 없음, 합 20 이하
+    do { a = ri(3,17); b = ri(1, 20-a); } while (b < 1 || (a%10) + (b%10) > 9 || a+b > 20);
+    return { type:'add2', a:a, b:b, op:'+', answer:a+b };
+  }
+  if (level === 'mid'){
+    // 두 자리 + 두 자리 (받아올림 포함)
+    a = ri(11,89); b = ri(11,89);
+    return { type:'add2', a:a, b:b, op:'+', answer:a+b };
+  }
+  // 고급: 세 자리 + 두·세 자리
+  a = ri(120,880);
+  b = (rnd(2) === 0) ? ri(11,99) : ri(110,899);
+  return { type:'add2', a:a, b:b, op:'+', answer:a+b };
+}
+
+function makeAdd3(level){
+  var a,b,c;
+  if (level === 'easy'){
+    // 한 자리 수 3개, 합 20 이하
+    do { a = ri(1,9); b = ri(1,9); c = ri(1,9); } while (a+b+c > 20);
+    return { type:'add3', a:a, b:b, c:c, op:'+', answer:a+b+c };
+  }
+  if (level === 'mid'){
+    // 두 자리 수 3개 (합 100 이하 위주)
+    if (rnd(100) < 80){
+      do { a = ri(10,60); b = ri(10,60); c = ri(10,60); } while (a+b+c > 100);
+    } else {
+      do { a = ri(10,70); b = ri(10,70); c = ri(10,70); } while (a+b+c > 180);
+    }
+    return { type:'add3', a:a, b:b, c:c, op:'+', answer:a+b+c };
+  }
+  // 고급: 두·세 자리 3개
+  a = ri(105,910);
+  b = (rnd(2)===0) ? ri(11,99) : ri(105,910);
+  c = (rnd(2)===0) ? ri(11,99) : ri(105,910);
+  return { type:'add3', a:a, b:b, c:c, op:'+', answer:a+b+c };
+}
+
+function makeSub(level){
+  var a,b;
+  if (level === 'easy'){
+    // 20 이하, 받아내림 없음, 양수
+    do { a = ri(3,20); b = ri(1,a-1); } while ((a%10) < (b%10));
+    return { type:'sub', a:a, b:b, op:'-', answer:a-b };
+  }
+  if (level === 'mid'){
+    // 두 자리 - 두 자리 (받아내림 포함, 양수)
+    a = ri(21,98); b = ri(11, a-1);
+    return { type:'sub', a:a, b:b, op:'-', answer:a-b };
+  }
+  // 고급: 세 자리 - 두·세 자리
+  a = ri(210,980);
+  b = (rnd(2)===0) ? ri(11,99) : ri(110, a-1);
+  if (b >= a) b = ri(11, a-1);
+  return { type:'sub', a:a, b:b, op:'-', answer:a-b };
+}
+
+function makeMul(level){
+  if (level === 'easy'){
+    var a = ri(2,5), b = ri(1,9);
+    return { type:'mul', a:a, b:b, op:'×', answer:a*b };
+  }
+  if (level === 'mid'){
+    var c = ri(2,9), d = ri(1,9);
+    return { type:'mul', a:c, b:d, op:'×', answer:c*d };
+  }
+  var e = ri(11,99), f = ri(2,9);
+  return { type:'mul', a:e, b:f, op:'×', answer:e*f };
+}
+
+function makeDiv(level){
+  var q, d; // a ÷ b = q
+  if (level === 'easy'){          // 2~5단 역산
+    q = ri(2,5); d = ri(2,9);
+  } else if (level === 'mid'){    // 구구단 역산 2~9단
+    q = ri(2,9); d = ri(2,9);
+  } else {                        // 두 자리 ÷ 한 자리 (딱 떨어짐)
+    do { d = ri(2,9); q = ri(2, 99); } while (d*q < 10 || d*q > 99);
+  }
+  var dividend = d*q;
+  return { type:'div', a:dividend, b:d, op:'÷', answer:q };
+}
+
+function makeProblem(type, level){
+  var t = type;
+  if (t === 'mix') t = pick(SINGLE_TYPES);
+  switch (t){
+    case 'add2': return makeAdd2(level);
+    case 'add3': return makeAdd3(level);
+    case 'sub':  return makeSub(level);
+    case 'mul':  return makeMul(level);
+    case 'div':  return makeDiv(level);
+  }
+  return makeAdd2(level);
+}
+
+function problemKey(p){
+  return p.type + ':' + p.a + ':' + (p.b==null?'':p.b) + ':' + (p.c==null?'':p.c);
+}
+
+function makeSet(type, level, count){
+  var out = [], guard = 0, lastKey = '', lastType = '';
+  while (out.length < count && guard < count*40){
+    guard++;
+    var p = makeProblem(type, level);
+    var k = problemKey(p);
+    if (k === lastKey) continue;
+    if (type === 'mix' && out.length > 0 && p.type === lastType && guard < count*20) continue;
+    lastKey = k; lastType = p.type;
+    out.push(p);
+  }
+  // 혼합형이 한 종류로 치우치지 않도록 보정
+  if (type === 'mix' && count >= 5){
+    for (var i=0;i<SINGLE_TYPES.length && i<out.length;i++){
+      var has = false;
+      for (var j=0;j<out.length;j++) if (out[j].type === SINGLE_TYPES[i]) { has = true; break; }
+      if (!has) out[i] = makeProblem(SINGLE_TYPES[i], level);
+    }
+  }
+  return out;
+}
+
+/* =========================================================
+   2. 손글씨 숫자 인식기
+   ========================================================= */
+var Ink = (function(){
+  var CS = 96;        // 정규화 캔버스 크기
+  var G  = 16;        // 특징 격자
+  var BOX = 86;       // 캔버스 안에서 글자가 차지하는 크기
+  var templates = null;
+
+  function newCanvas(size){
+    var c = document.createElement('canvas');
+    c.width = c.height = size || CS;
+    return c;
+  }
+  function ctxOf(c){
+    return c.getContext('2d', { willReadFrequently:true });
+  }
+
+  function bboxOf(strokes){
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (var i=0;i<strokes.length;i++){
+      var st = strokes[i];
+      for (var j=0;j<st.length;j++){
+        var p = st[j];
+        if (p.x < x0) x0 = p.x;
+        if (p.x > x1) x1 = p.x;
+        if (p.y < y0) y0 = p.y;
+        if (p.y > y1) y1 = p.y;
+      }
+    }
+    if (!isFinite(x0)) return { x0:0,y0:0,x1:0,y1:0,w:0,h:0 };
+    return { x0:x0, y0:y0, x1:x1, y1:y1, w:x1-x0, h:y1-y0 };
+  }
+
+  /* 획들을 CS×CS 캔버스 안에 비율 유지하며 그린다 */
+  function renderStrokes(strokes, lineWidth){
+    var cv = newCanvas(CS);
+    var ctx = ctxOf(cv);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, CS, CS);
+    var bb = bboxOf(strokes);
+    if (!isFinite(bb.x0)) return cv;
+    var w = Math.max(bb.w, 0.8), h = Math.max(bb.h, 0.8);
+    var s = BOX / Math.max(w, h);
+    var ox = (CS - w*s)/2 - bb.x0*s;
+    var oy = (CS - h*s)/2 - bb.y0*s;
+    ctx.strokeStyle = '#000';
+    ctx.fillStyle = '#000';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2, lineWidth || 8);
+    for (var i=0;i<strokes.length;i++){
+      var st = strokes[i];
+      if (!st || !st.length) continue;
+      if (st.length === 1){
+        ctx.beginPath();
+        ctx.arc(st[0].x*s+ox, st[0].y*s+oy, Math.max(1.5, (lineWidth||8)/2), 0, Math.PI*2);
+        ctx.fill();
+        continue;
+      }
+      ctx.beginPath();
+      ctx.moveTo(st[0].x*s+ox, st[0].y*s+oy);
+      if (st.length === 2){
+        ctx.lineTo(st[1].x*s+ox, st[1].y*s+oy);
+      } else {
+        for (var j=1;j<st.length-1;j++){
+          var mx = (st[j].x + st[j+1].x)/2, my = (st[j].y + st[j+1].y)/2;
+          ctx.quadraticCurveTo(st[j].x*s+ox, st[j].y*s+oy, mx*s+ox, my*s+oy);
+        }
+        var last = st[st.length-1];
+        ctx.lineTo(last.x*s+ox, last.y*s+oy);
+      }
+      ctx.stroke();
+    }
+    return cv;
+  }
+
+  /* 캔버스 → 특징 벡터(격자 + 투영 프로파일), 구멍 개수, 종횡비 */
+  function features(cv){
+    var ctx = ctxOf(cv);
+    var W = cv.width, H = cv.height;
+    var d = ctx.getImageData(0, 0, W, H).data;
+    var ink = new Float32Array(W*H);
+    var x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (var y=0;y<H;y++){
+      for (var x=0;x<W;x++){
+        var i = (y*W+x)*4;
+        var v = 1 - (d[i]+d[i+1]+d[i+2]) / 765;
+        if (v > 0.12){
+          ink[y*W+x] = v;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return null;
+    var bw = x1-x0+1, bh = y1-y0+1;
+    var aspect = bw / bh;
+
+    // 영역 평균으로 G×G 리샘플 (종횡비는 따로 특징으로 씀)
+    var g = new Float32Array(G*G);
+    for (var gy=0; gy<G; gy++){
+      var sy0 = y0 + bh*gy/G, sy1 = y0 + bh*(gy+1)/G;
+      var yy0 = Math.floor(sy0), yy1 = Math.ceil(sy1);
+      for (var gx=0; gx<G; gx++){
+        var sx0 = x0 + bw*gx/G, sx1 = x0 + bw*(gx+1)/G;
+        var xx0 = Math.floor(sx0), xx1 = Math.ceil(sx1);
+        var sum = 0, cnt = 0;
+        for (var yy=yy0; yy<yy1; yy++){
+          if (yy < 0 || yy >= H) continue;
+          for (var xx=xx0; xx<xx1; xx++){
+            if (xx < 0 || xx >= W) continue;
+            sum += ink[yy*W+xx]; cnt++;
+          }
+        }
+        g[gy*G+gx] = cnt ? sum/cnt : 0;
+      }
+    }
+
+    // 프로파일
+    var hp = new Float32Array(G), vp = new Float32Array(G);
+    for (var r=0;r<G;r++){
+      var s1 = 0;
+      for (var c2=0;c2<G;c2++){ s1 += g[r*G+c2]; vp[r] += g[c2*G+r]; }
+      hp[r] = s1 / G; vp[r] /= G;
+    }
+
+    // 구멍(닫힌 영역) 개수 — 32×32 이진 격자에서 세기
+    var holes = countHoles(ink, W, H, x0, y0, bw, bh);
+
+    // 정규화 후 결합
+    var vec = new Float32Array(G*G + 2*G);
+    normalize(g); normalize(hp); normalize(vp);
+    for (var k=0;k<G*G;k++) vec[k] = g[k];
+    for (var k2=0;k2<G;k2++){ vec[G*G+k2] = hp[k2]*0.55; vec[G*G+G+k2] = vp[k2]*0.55; }
+    normalize(vec);
+
+    return { vec:vec, aspect:aspect, holes:holes, inkSum:1 };
+  }
+
+  function normalize(v){
+    var s = 0;
+    for (var i=0;i<v.length;i++) s += v[i]*v[i];
+    s = Math.sqrt(s);
+    if (s < 1e-6) return v;
+    for (var j=0;j<v.length;j++) v[j] /= s;
+    return v;
+  }
+
+  function countHoles(ink, W, H, x0, y0, bw, bh){
+    var N = 24;
+    var grid = new Uint8Array(N*N);
+    for (var gy=0; gy<N; gy++){
+      var sy0 = y0 + bh*gy/N, sy1 = y0 + bh*(gy+1)/N;
+      for (var gx=0; gx<N; gx++){
+        var sx0 = x0 + bw*gx/N, sx1 = x0 + bw*(gx+1)/N;
+        var sum = 0, cnt = 0;
+        for (var yy=Math.floor(sy0); yy<Math.ceil(sy1); yy++){
+          if (yy<0||yy>=H) continue;
+          for (var xx=Math.floor(sx0); xx<Math.ceil(sx1); xx++){
+            if (xx<0||xx>=W) continue;
+            sum += ink[yy*W+xx]; cnt++;
+          }
+        }
+        grid[gy*N+gx] = (cnt && sum/cnt > 0.30) ? 1 : 0;
+      }
+    }
+    var seen = new Uint8Array(N*N);
+    var stack = [];
+    for (var i=0;i<N;i++){ stack.push(i, (N-1)*N+i, i*N, i*N+(N-1)); }
+    while (stack.length){
+      var idx = stack.pop();
+      if (seen[idx] || grid[idx]) continue;
+      seen[idx] = 1;
+      var px = idx % N, py = (idx - px)/N;
+      if (px > 0)   stack.push(idx-1);
+      if (px < N-1) stack.push(idx+1);
+      if (py > 0)   stack.push(idx-N);
+      if (py < N-1) stack.push(idx+N);
+    }
+    var holes = 0;
+    for (var s=0; s<N*N; s++){
+      if (grid[s] || seen[s]) continue;
+      var size = 0;
+      var st = [s];
+      seen[s] = 1;
+      while (st.length){
+        var cur = st.pop(); size++;
+        var cx = cur % N, cy = (cur - cx)/N;
+        var nb = [];
+        if (cx > 0) nb.push(cur-1);
+        if (cx < N-1) nb.push(cur+1);
+        if (cy > 0) nb.push(cur-N);
+        if (cy < N-1) nb.push(cur+N);
+        for (var q=0;q<nb.length;q++){
+          var n2 = nb[q];
+          if (!seen[n2] && !grid[n2]){ seen[n2] = 1; st.push(n2); }
+        }
+      }
+      if (size >= 4) holes++;
+    }
+    return holes;
+  }
+
+  /* ---- 템플릿 만들기 ---- */
+  var FAMILIES = [
+    'sans-serif','Arial','Helvetica','Verdana','Tahoma','Roboto',
+    '"Noto Sans"','"Noto Sans KR"','Georgia','"Times New Roman"','serif',
+    '"Courier New"','monospace','"Malgun Gothic"','"Apple SD Gothic Neo"'
+  ];
+
+  function addFontTemplates(list, seen){
+    for (var f=0; f<FAMILIES.length; f++){
+      var fam = FAMILIES[f];
+      var weights = ['400','700'];
+      for (var w=0; w<weights.length; w++){
+        for (var d=0; d<10; d++){
+          var cv = newCanvas(CS);
+          var ctx = ctxOf(cv);
+          ctx.fillStyle = '#fff'; ctx.fillRect(0,0,CS,CS);
+          ctx.fillStyle = '#000';
+          ctx.font = weights[w] + ' 78px ' + fam;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(d), CS/2, CS/2 + 2);
+          pushTemplate(list, seen, d, features(cv), 'font:' + fam + ':' + weights[w]);
+        }
+      }
+    }
+  }
+
+  /* 손글씨 모양 템플릿(직접 그린 대표 획) */
+  function poly(pts){ return pts; }
+  function arcPts(cx, cy, rx, ry, a0, a1, n){
+    var out = [];
+    for (var i=0;i<=n;i++){
+      var t = a0 + (a1-a0)*i/n;
+      out.push([cx + Math.cos(t)*rx, cy + Math.sin(t)*ry]);
+    }
+    return out;
+  }
+  function smooth(pts, per){
+    // Catmull-Rom → 점 더 찍기
+    per = per || 8;
+    if (pts.length < 3) return pts.slice();
+    var out = [];
+    var P = [pts[0]].concat(pts, [pts[pts.length-1]]);
+    for (var i=1;i<P.length-2;i++){
+      var p0=P[i-1], p1=P[i], p2=P[i+1], p3=P[i+2];
+      for (var j=0;j<per;j++){
+        var t=j/per, t2=t*t, t3=t2*t;
+        var x = 0.5*((2*p1[0]) + (-p0[0]+p2[0])*t + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2 + (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3);
+        var y = 0.5*((2*p1[1]) + (-p0[1]+p2[1])*t + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2 + (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3);
+        out.push([x,y]);
+      }
+    }
+    out.push(P[P.length-2]);
+    return out;
+  }
+
+  var HAND = {
+    0: [
+      [arcPts(0.5,0.5,0.32,0.45,-Math.PI/2, Math.PI*1.5, 40)],
+      [smooth([[0.5,0.06],[0.78,0.2],[0.84,0.52],[0.72,0.86],[0.45,0.96],[0.18,0.78],[0.15,0.4],[0.3,0.1],[0.5,0.06]])]
+    ],
+    1: [
+      [smooth([[0.34,0.22],[0.52,0.08],[0.56,0.3],[0.56,0.95]])],
+      [smooth([[0.5,0.08],[0.51,0.5],[0.51,0.95]])],
+      [smooth([[0.28,0.3],[0.52,0.07],[0.54,0.5],[0.54,0.94]])]
+    ],
+    2: [
+      [smooth([[0.14,0.24],[0.34,0.07],[0.66,0.08],[0.84,0.3],[0.6,0.58],[0.22,0.9],[0.5,0.94],[0.9,0.94]])],
+      [smooth([[0.16,0.2],[0.5,0.04],[0.82,0.24],[0.66,0.5],[0.2,0.9],[0.84,0.92]])]
+    ],
+    3: [
+      [smooth([[0.16,0.12],[0.5,0.04],[0.82,0.18],[0.56,0.44],[0.86,0.58],[0.8,0.86],[0.44,0.95],[0.14,0.84]])],
+      [smooth([[0.2,0.1],[0.62,0.06],[0.72,0.3],[0.44,0.46],[0.82,0.6],[0.68,0.9],[0.2,0.88]])]
+    ],
+    4: [
+      [smooth([[0.6,0.05],[0.44,0.36],[0.12,0.66],[0.9,0.66]]), smooth([[0.66,0.06],[0.66,0.95]])],
+      [smooth([[0.62,0.06],[0.16,0.6],[0.92,0.6],[0.7,0.6],[0.7,0.96]])],
+      [smooth([[0.66,0.05],[0.2,0.62],[0.9,0.62]]), smooth([[0.7,0.05],[0.7,0.9]])]
+    ],
+    5: [
+      [smooth([[0.84,0.08],[0.24,0.08],[0.2,0.44],[0.52,0.36],[0.84,0.54],[0.76,0.84],[0.42,0.96],[0.14,0.86]])],
+      [smooth([[0.8,0.1],[0.26,0.1],[0.26,0.46],[0.6,0.42],[0.78,0.66],[0.5,0.92],[0.18,0.9]])]
+    ],
+    6: [
+      [smooth([[0.78,0.08],[0.46,0.16],[0.24,0.5],[0.2,0.78],[0.44,0.96],[0.76,0.86],[0.78,0.62],[0.5,0.5],[0.24,0.64]])],
+      [smooth([[0.7,0.1],[0.34,0.2],[0.2,0.6],[0.34,0.9],[0.66,0.9],[0.76,0.66],[0.5,0.52],[0.26,0.66]])]
+    ],
+    7: [
+      [poly([[0.14,0.1],[0.88,0.1],[0.44,0.95]])],
+      [poly([[0.16,0.12],[0.86,0.12],[0.5,0.94]]), poly([[0.28,0.52],[0.62,0.52]])]
+    ],
+    8: [
+      [smooth([[0.5,0.05],[0.24,0.2],[0.3,0.42],[0.5,0.5],[0.78,0.62],[0.84,0.82],[0.5,0.96],[0.16,0.82],[0.24,0.6],[0.5,0.5],[0.72,0.36],[0.76,0.16],[0.5,0.05]])],
+      [smooth([[0.5,0.04],[0.26,0.22],[0.36,0.44],[0.66,0.56],[0.82,0.76],[0.56,0.96],[0.22,0.84],[0.28,0.6],[0.7,0.42],[0.74,0.16],[0.5,0.04]])]
+    ],
+    9: [
+      [smooth([[0.78,0.34],[0.62,0.08],[0.32,0.1],[0.2,0.32],[0.4,0.5],[0.72,0.46],[0.78,0.3]]), poly([[0.78,0.3],[0.72,0.96]])],
+      [smooth([[0.74,0.3],[0.52,0.06],[0.24,0.2],[0.3,0.44],[0.66,0.46],[0.74,0.26]]), smooth([[0.74,0.26],[0.66,0.6],[0.64,0.94]])]
+    ]
+  };
+
+  function addHandTemplates(list, seen){
+    for (var d=0; d<10; d++){
+      var variants = HAND[d] || [];
+      for (var v=0; v<variants.length; v++){
+        var strokes = [];
+        var set = variants[v];
+        for (var s=0;s<set.length;s++){
+          var pts = set[s];
+          var arr = [];
+          for (var i=0;i<pts.length;i++) arr.push({ x: pts[i][0]*CS, y: pts[i][1]*CS });
+          strokes.push(arr);
+        }
+        for (var lw=0; lw<2; lw++){
+          var cv = renderStrokes(strokes, lw ? 11 : 8);
+          pushTemplate(list, seen, d, features(cv), 'hand:' + d + ':' + v + ':' + lw);
+        }
+      }
+    }
+  }
+
+  function pushTemplate(list, seen, digit, f, src){
+    if (!f) return;
+    var key = digit + '|' + Math.round(f.aspect*6) + '|' + f.holes + '|' + signature(f.vec);
+    if (seen[key]) return;
+    seen[key] = 1;
+    list.push({ digit:digit, vec:f.vec, aspect:f.aspect, holes:f.holes, src:src });
+  }
+
+  function signature(v){
+    // 성긴 서명: 벡터를 12칸으로 접어 반올림
+    var out = '';
+    var seg = Math.ceil(v.length/12);
+    for (var i=0;i<12;i++){
+      var s = 0;
+      for (var j=i*seg; j<Math.min(v.length,(i+1)*seg); j++) s += Math.abs(v[j]);
+      out += Math.round(s*40) + ',';
+    }
+    return out;
+  }
+
+  function build(){
+    if (templates) return templates;
+    var list = [], seen = {};
+    addFontTemplates(list, seen);
+    addHandTemplates(list, seen);
+    templates = list;
+    return templates;
+  }
+
+  function dot(a, b){
+    var s = 0;
+    for (var i=0;i<a.length;i++) s += a[i]*b[i];
+    return s;
+  }
+
+  /* 한 글자 분류 */
+  function classify(strokes){
+    var tpl = build();
+    if (!tpl.length) return null;
+    var best = { digit:null, score:-1 };
+    var widths = [7, 10, 13];
+    for (var w=0; w<widths.length; w++){
+      var f = features(renderStrokes(strokes, widths[w]));
+      if (!f) continue;
+      for (var i=0;i<tpl.length;i++){
+        var t = tpl[i];
+        var cos = dot(f.vec, t.vec);
+        var ar = Math.abs(Math.log((f.aspect || 1) / (t.aspect || 1)));
+        var s = cos - 0.055*Math.min(1.2, ar) - 0.045*Math.min(2, Math.abs(f.holes - t.holes));
+        if (s > best.score) best = { digit:t.digit, score:s };
+      }
+    }
+    return best;
+  }
+
+  /* 획 → 글자 묶음 */
+  function unionBB(a, b){
+    return {
+      x0: Math.min(a.x0,b.x0), y0: Math.min(a.y0,b.y0),
+      x1: Math.max(a.x1,b.x1), y1: Math.max(a.y1,b.y1),
+      w: Math.max(a.x1,b.x1) - Math.min(a.x0,b.x0),
+      h: Math.max(a.y1,b.y1) - Math.min(a.y0,b.y0)
+    };
+  }
+
+  function mergeable(a, b){
+    var ovx = Math.min(a.x1,b.x1) - Math.max(a.x0,b.x0);
+    var ovy = Math.min(a.y1,b.y1) - Math.max(a.y0,b.y0);
+    var minW = Math.min(a.w, b.w) || 1;
+    var minH = Math.min(a.h, b.h) || 1;
+    if (ovy < -0.10*minH) return false;
+    // 새 획이 기존 묶음의 가로 범위 안에 들어오면 같은 글자의 이어진 획 (4, 5, 7 등)
+    if (b.x0 >= a.x0 - 0.10*a.w && b.x1 <= a.x1 + 0.10*a.w) return ovy > 0.05*minH;
+    if (ovx > 0.55*minW) return true;
+    var ca = (a.x0+a.x1)/2, cb = (b.x0+b.x1)/2;
+    if (Math.abs(ca-cb) < 0.22*Math.max(a.w, b.w)) return true;
+    return false;
+  }
+
+  function groupStrokes(strokes){
+    var groups = [];
+    for (var i=0;i<strokes.length;i++){
+      var st = strokes[i];
+      var bb = bboxOf([st]);
+      var g = groups.length ? groups[groups.length-1] : null;
+      if (g && mergeable(g.bb, bb)){
+        g.strokes.push(st);
+        g.bb = unionBB(g.bb, bb);
+      } else {
+        groups.push({ strokes:[st], bb:bb });
+      }
+    }
+    for (var k=0;k<groups.length;k++){
+      var r = classify(groups[k].strokes);
+      groups[k].digit = r ? r.digit : null;
+      groups[k].score = r ? r.score : -1;
+    }
+    // 왼쪽 → 오른쪽 순서로
+    groups.sort(function(p,q){
+      var cp = (p.bb.x0+p.bb.x1)/2, cq = (q.bb.x0+q.bb.x1)/2;
+      return cp - cq;
+    });
+    return groups;
+  }
+
+  function recognize(strokes){
+    var groups = groupStrokes(strokes);
+    var out = [];
+    for (var i=0;i<groups.length;i++){
+      if (groups[i].digit == null) continue;
+      out.push({ digit: groups[i].digit, score: groups[i].score });
+    }
+    return out;
+  }
+
+  return {
+    build: build,
+    features: features,
+    renderStrokes: renderStrokes,
+    classify: classify,
+    groupStrokes: groupStrokes,
+    recognize: recognize,
+    bboxOf: bboxOf
+  };
+})();
+
+/* =========================================================
+   3. 앱 상태와 화면
+   ========================================================= */
+var state = {
+  type: 'add2',
+  level: 'mid',
+  count: 10,
+  problems: [],
+  idx: 0,
+  cells: [],          // 자릿수 칸 (index 0 = 가장 큰 자리, 끝 = 1의 자리)
+  sel: 0,             // 선택된 칸
+  memo: [],           // 받아올림·받아내림 메모 (칸별 0·1·2)
+  cols: 0,
+  lastFilled: null,
+  results: [],
+  locked: false
+};
+
+var el = {};
+function $(id){ return document.getElementById(id); }
+
+function loadSettings(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    if (s && typeof s === 'object'){
+      if (s.type && TYPES.some(function(t){return t.id===s.type;})) state.type = s.type;
+      if (s.level && LEVELS.some(function(l){return l.id===s.level;})) state.level = s.level;
+      if (s.count && COUNTS.indexOf(s.count) >= 0) state.count = s.count;
+    }
+  } catch(e){ /* 저장된 설정이 없거나 깨졌으면 기본값 */ }
+}
+function saveSettings(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ type:state.type, level:state.level, count:state.count }));
+  } catch(e){}
+}
+
+function buildStartScreen(){
+  var tWrap = $('typeChips');
+  var lWrap = $('levelChips');
+  var cWrap = $('countChips');
+  tWrap.innerHTML = ''; lWrap.innerHTML = ''; cWrap.innerHTML = '';
+  TYPES.forEach(function(t){
+    var b = document.createElement('button');
+    b.className = 'chip' + (state.type === t.id ? ' sel' : '');
+    b.type = 'button';
+    b.dataset.type = t.id;
+    b.textContent = t.label;
+    b.addEventListener('click', function(){
+      state.type = t.id; saveSettings(); refreshChips();
+    });
+    tWrap.appendChild(b);
+  });
+  LEVELS.forEach(function(l){
+    var b = document.createElement('button');
+    b.className = 'chip level' + (state.level === l.id ? ' sel' : '');
+    b.type = 'button';
+    b.dataset.level = l.id;
+    b.innerHTML = l.label + '<small>' + l.sub + '</small>';
+    b.addEventListener('click', function(){
+      state.level = l.id; saveSettings(); refreshChips();
+    });
+    lWrap.appendChild(b);
+  });
+  COUNTS.forEach(function(c){
+    var b = document.createElement('button');
+    b.className = 'chip' + (state.count === c ? ' sel' : '');
+    b.type = 'button';
+    b.dataset.count = String(c);
+    b.textContent = c + '문제';
+    b.addEventListener('click', function(){
+      state.count = c; saveSettings(); refreshChips();
+    });
+    cWrap.appendChild(b);
+  });
+}
+
+function refreshChips(){
+  var wraps = [ ['typeChips','type'], ['levelChips','level'], ['countChips','count'] ];
+  wraps.forEach(function(w){
+    var nodes = $(w[0]).children;
+    for (var i=0;i<nodes.length;i++){
+      var n = nodes[i];
+      var val = n.dataset[w[1]];
+      var on = String(state[w[1]]) === String(val);
+      n.classList.toggle('sel', on);
+    }
+  });
+}
+
+function buildPad(){
+  var pad = $('pad');
+  pad.innerHTML = '';
+  var keys = ['1','2','3','4','5','6','7','8','9','0','←'];
+  keys.forEach(function(k){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = k;
+    if (k === '←') b.className = 'back';
+    b.addEventListener('click', function(){
+      if (state.locked) return;
+      clearIdle();
+      lastBatch = null;
+      if (k === '←') eraseOneCell();
+      else putDigits(k);
+    });
+    pad.appendChild(b);
+  });
+}
+
+function showScreen(id){
+  ['scr-start','scr-quiz','scr-result'].forEach(function(s){
+    $(s).classList.toggle('off', s !== id);
+  });
+}
+
+/* ---------- 문제 표시 ---------- */
+function exprText(p){
+  if (p.type === 'add3') return p.a + ' + ' + p.b + ' + ' + p.c;
+  return p.a + ' ' + p.op + ' ' + p.b;
+}
+
+/* 정답 자릿수를 미리 스포일하지 않도록, 연산·난이도의 최대 자릿수로 칸 수를 정한다 */
+function maxAnswerDigits(p){
+  var lv = p.level || state.level;
+  switch (p.type){
+    case 'add2': return lv === 'easy' ? 2 : lv === 'mid' ? 3 : 4;
+    case 'add3': return lv === 'easy' ? 2 : lv === 'mid' ? 3 : 4;
+    case 'sub':  return lv === 'easy' ? 2 : lv === 'mid' ? 2 : 3;
+    case 'mul':  return lv === 'easy' ? 2 : lv === 'mid' ? 2 : 3;
+    case 'div':  return lv === 'easy' ? 1 : lv === 'mid' ? 1 : 2;
+  }
+  return 3;
+}
+
+/* 빈 칸을 건너뛰고 채워진 숫자만 이어 붙인 실제 답 */
+function answerString(){
+  var s = '';
+  for (var i=0;i<state.cells.length;i++){
+    if (state.cells[i] != null) s += String(state.cells[i]);
+  }
+  return s;
+}
+
+function cellButtons(){
+  var wrap = $('cellRow');
+  return wrap ? wrap.querySelectorAll('.acell') : [];
+}
+
+/* 칸·받아올림 메모의 표시 상태만 다시 그린다 */
+function paintCells(){
+  var btns = cellButtons();
+  for (var i=0;i<btns.length;i++){
+    var b = btns[i], k = Number(b.dataset.i);
+    var v = state.cells[k];
+    if (b.textContent !== (v == null ? '' : String(v))) b.textContent = (v == null ? '' : String(v));
+    b.classList.toggle('sel', k === state.sel);
+    b.classList.toggle('filled', v != null);
+  }
+  var memos = document.querySelectorAll('#sheet .memo');
+  for (var m=0;m<memos.length;m++){
+    var col = Number(memos[m].dataset.col), mv = state.memo[col] || 0;
+    memos[m].textContent = mv ? String(mv) : '';
+    memos[m].classList.toggle('on', mv > 0);
+    memos[m].setAttribute('aria-label', '받아올림 메모 ' + (mv ? mv : '없음'));
+  }
+}
+
+/* 자릿수 칸 만들기 (오른쪽 끝 = 1의 자리) */
+function buildCells(cols){
+  var wrap = $('cellRow');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (var i=0;i<cols;i++){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'acell';
+    b.dataset.i = String(i);
+    b.setAttribute('aria-label', placeName(cols - 1 - i) + ' 자리');
+    wrap.appendChild(b);
+  }
+}
+
+function placeName(place){
+  if (place === 0) return '1의';
+  if (place === 1) return '10의';
+  if (place === 2) return '100의';
+  if (place === 3) return '1000의';
+  return String(Math.pow(10, place)) + '의';
+}
+
+function setSel(i){
+  var max = state.cells.length - 1;
+  if (i < 0) i = 0;
+  if (i > max) i = max;
+  state.sel = i;
+  paintCells();
+}
+
+/* 숫자열을 현재 칸부터 오른쪽→왼쪽으로 채운다. 마지막(일의 자리) 숫자가 놓인 칸 번호를 돌려준다 */
+function putDigits(str){
+  if (!str) return -1;
+  var n = str.length, start = state.sel, target = -1, placed = -1;
+  for (var k=n-1;k>=0;k--){
+    target = start - (n-1-k);
+    if (target < 0 || target > state.cells.length - 1) continue;
+    state.cells[target] = parseInt(str.charAt(k), 10);
+    placed = target;
+    state.lastFilled = target;
+  }
+  state.sel = Math.max(0, start - n);
+  paintCells();
+  return placed < 0 ? -1 : start;   /* 오른쪽 끝 숫자가 놓인 칸 */
+}
+
+function clearCellAt(i){
+  if (i == null || i < 0 || i >= state.cells.length) return;
+  state.cells[i] = null;
+  state.sel = i;
+  paintCells();
+}
+
+/* 지우기: 선택된 칸 → 비어 있으면 가장 최근에 채운 칸 */
+function eraseOneCell(){
+  if (state.cells[state.sel] != null) { clearCellAt(state.sel); return; }
+  var i = state.lastFilled;
+  if (i != null && state.cells[i] != null) { clearCellAt(i); return; }
+  for (var k=state.cells.length-1;k>=0;k--){
+    if (state.cells[k] != null) { clearCellAt(k); return; }
+  }
+  setSel(state.cells.length - 1);
+}
+
+/* 답란 + 받아올림 메모 전체 지우기 */
+function clearAllCells(){
+  clearIdle(); cancelFade();
+  strokes = []; lastBatch = null;
+  for (var i=0;i<state.cells.length;i++){ state.cells[i] = null; state.memo[i] = 0; }
+  state.lastFilled = null;
+  state.sel = state.cells.length - 1;
+  redraw();
+  paintCells();
+}
+
+function cycleMemo(col){
+  var v = state.memo[col] || 0;
+  v = v >= 2 ? 0 : v + 1;
+  state.memo[col] = v;
+  paintCells();
+  if (v && navigator.vibrate){ try { navigator.vibrate(10); } catch(e){} }
+}
+
+function renderSheet(p){
+  var sheet = $('sheet');
+  var cols = maxAnswerDigits(p);
+  state.cols = cols;
+  state.cells = new Array(cols);
+  for (var i=0;i<cols;i++) state.cells[i] = null;
+  state.memo = new Array(cols);
+  for (var j=0;j<cols;j++) state.memo[j] = 0;
+  state.sel = cols - 1;
+  state.lastFilled = null;
+
+  if (p.type === 'div'){
+    sheet.className = 'sheet horiz';
+    sheet.style.setProperty('--cols', cols);
+    sheet.innerHTML =
+      '<span class="hpart">' + p.a + '</span>' +
+      '<span class="hpart op">÷</span>' +
+      '<span class="hpart">' + p.b + '</span>' +
+      '<span class="hpart op">=</span>' +
+      '<div class="hcells" id="cellRow"></div>';
+    buildCells(cols);
+    paintCells();
+    return;
+  }
+
+  sheet.className = 'sheet vert';
+  sheet.style.setProperty('--cols', cols);
+  var rows = [];
+  if (p.type === 'add3'){
+    rows.push({ op:'',  num:p.a });
+    rows.push({ op:'',  num:p.b });
+    rows.push({ op:'+', num:p.c });
+  } else {
+    rows.push({ op:'', num:p.a });
+    rows.push({ op:p.op, num:p.b });
+  }
+
+  function numCells(num){
+    var s = String(num), pad = cols - s.length, out = '';
+    for (var k=0;k<pad;k++) out += '<td class="dcell"></td>';
+    for (var c=0;c<s.length;c++) out += '<td class="dcell">' + s.charAt(c) + '</td>';
+    return out;
+  }
+
+  var html = '<table class="sheet-table"><tbody>';
+  /* 받아올림·받아내림 메모: 10의 자리(그 위 큰 자리) 바로 위 */
+  html += '<tr class="memote"><td class="opcell"></td>';
+  for (var m=0;m<cols;m++){
+    if (m === cols - 1) html += '<td></td>';
+    else html += '<td><button type="button" class="memo" data-col="' + m + '" aria-label="받아올림 메모 없음"></button></td>';
+  }
+  html += '</tr>';
+  rows.forEach(function(r){
+    html += '<tr class="vrow"><td class="opcell">' + r.op + '</td>' + numCells(r.num) + '</tr>';
+  });
+  html += '<tr class="ruletd"><td colspan="' + (cols + 1) + '"><div class="vrule"></div></td></tr>';
+  html += '<tr class="acrow"><td class="opcell"></td><td class="acellt" colspan="' + cols + '"><div class="hcells" id="cellRow"></div></td></tr>';
+  html += '</tbody></table>';
+  sheet.innerHTML = html;
+
+  var memos = sheet.querySelectorAll('.memo');
+  for (var q=0;q<memos.length;q++){
+    memos[q].setAttribute('aria-label', '받아올림 메모 없음');
+  }
+  buildCells(cols);
+  paintCells();
+}
+
+/* =========================================================
+   4. 손글씨 입력 처리
+   ========================================================= */
+var canvas = $('ink');
+var cctx = canvas.getContext('2d');
+var dpr = Math.min(window.devicePixelRatio || 1, 3);
+var strokes = [];
+var curStroke = null;
+var drawing = false;
+var idleTimer = null;
+var lastBatch = null;
+var fadeTimer = null;
+
+function cardRect(){ return $('card').getBoundingClientRect(); }
+
+function sizeCanvas(){
+  var r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  redraw();
+}
+
+function redraw(){
+  var r = canvas.getBoundingClientRect();
+  cctx.clearRect(0, 0, r.width, r.height);
+  cctx.lineCap = 'round';
+  cctx.lineJoin = 'round';
+  cctx.strokeStyle = '#17233d';
+  cctx.fillStyle = '#17233d';
+  cctx.lineWidth = 6;
+  for (var i=0;i<strokes.length;i++){
+    var st = strokes[i];
+    if (!st.length) continue;
+    cctx.beginPath();
+    if (st.length === 1){
+      cctx.arc(st[0].x, st[0].y, 3, 0, Math.PI*2);
+      cctx.fill();
+      continue;
+    }
+    cctx.moveTo(st[0].x, st[0].y);
+    if (st.length === 2){
+      cctx.lineTo(st[1].x, st[1].y);
+    } else {
+      for (var j=1;j<st.length-1;j++){
+        var mx = (st[j].x + st[j+1].x)/2, my = (st[j].y + st[j+1].y)/2;
+        cctx.quadraticCurveTo(st[j].x, st[j].y, mx, my);
+      }
+      var last = st[st.length-1];
+      cctx.lineTo(last.x, last.y);
+    }
+    cctx.stroke();
+  }
+}
+
+function pointOf(e){
+  var r = cardRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function clearIdle(){
+  if (idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+}
+
+function cancelFade(){
+  if (fadeTimer){ clearTimeout(fadeTimer); fadeTimer = null; }
+  canvas.classList.remove('fade');
+}
+
+function scheduleIdle(){
+  clearIdle();
+  idleTimer = setTimeout(function(){ commitInk(true); }, 750);
+}
+
+/* 대기 중인 필기를 인식해 답란에 붙인다 */
+function commitInk(animate){
+  clearIdle();
+  if (!strokes.length) return;
+  var list = strokes;
+  var groups = Ink.groupStrokes(list);
+  var digitStr = '';
+  for (var i=0;i<groups.length;i++){
+    if (groups[i].digit != null) digitStr += String(groups[i].digit);
+  }
+  var now = (window.performance && performance.now) ? performance.now() : Date.now();
+  var lastG = groups.length ? groups[groups.length-1] : null;
+  lastBatch = {
+    groups: groups,
+    str: digitStr,
+    t: now,
+    bbox: Ink.bboxOf(list),
+    lastDigit: lastG && lastG.digit != null ? lastG.digit : null,
+    lastBB: lastG ? lastG.bb : null,
+    cell: null
+  };
+  if (digitStr){
+    var placedAt = putDigits(digitStr);
+    lastBatch.cell = placedAt < 0 ? null : placedAt;
+  }
+  if (digitStr && navigator.vibrate){ try { navigator.vibrate(12); } catch(e){} }
+  strokes = [];
+  if (animate){
+    cancelFade();
+    canvas.classList.add('fade');
+    fadeTimer = setTimeout(function(){
+      fadeTimer = null;
+      canvas.classList.remove('fade');
+      redraw();
+    }, 290);
+  } else {
+    redraw();
+  }
+}
+
+/* 마지막으로 인식한 글자를 이어 쓰려는 경우 되살린다 (4, 5 처럼 두 획인 숫자) */
+function maybeRestoreInk(pt){
+  if (!lastBatch || !lastBatch.lastDigit) { return false; }
+  var now = (window.performance && performance.now) ? performance.now() : Date.now();
+  if (now - lastBatch.t > 2600){ lastBatch = null; return false; }
+  if (lastBatch.cell == null || state.cells[lastBatch.cell] !== lastBatch.lastDigit){ lastBatch = null; return false; }
+  var bb = lastBatch.lastBB;
+  var padX = Math.max(26, bb.w * 0.30), padY = Math.max(26, bb.h * 0.30);
+  if (pt.x < bb.x0-padX || pt.x > bb.x1+padX || pt.y < bb.y0-padY || pt.y > bb.y1+padY){
+    lastBatch = null;
+    return false;
+  }
+  clearCellAt(lastBatch.cell);
+  var grp = lastBatch.groups[lastBatch.groups.length-1];
+  strokes = grp.strokes.map(function(s){ return s.slice(); });
+  lastBatch = null;
+  cancelFade();
+  redraw();
+  return true;
+}
+
+function canDraw(){
+  return !state.locked && !$('scr-quiz').classList.contains('off');
+}
+
+/* 칸·메모를 누른 것이 짧은 탭인지, 그 위에 글씨를 쓴 것인지 구분한다 */
+var tapTry = null;
+
+$('card').addEventListener('pointerdown', function(e){
+  if (!canDraw()) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  var pt = pointOf(e);
+  var cellEl = (e.target && e.target.closest) ? e.target.closest('.acell') : null;
+  var memoEl = (e.target && e.target.closest) ? e.target.closest('.memo') : null;
+  tapTry = null;
+  if (cellEl) tapTry = { kind:'cell', i:Number(cellEl.dataset.i), x:pt.x, y:pt.y, moved:false };
+  else if (memoEl) tapTry = { kind:'memo', i:Number(memoEl.dataset.col), x:pt.x, y:pt.y, moved:false };
+  if (!tapTry){
+    var restored = maybeRestoreInk(pt);
+    if (!restored) cancelFade();
+  }
+  drawing = true;
+  curStroke = [pt];
+  strokes.push(curStroke);
+  clearIdle();
+  redraw();
+  try { $('card').setPointerCapture(e.pointerId); } catch(err){}
+}, { passive:false });
+
+$('card').addEventListener('pointermove', function(e){
+  if (!drawing || !curStroke) return;
+  e.preventDefault();
+  var pt = pointOf(e);
+  var prev = curStroke[curStroke.length-1];
+  if (tapTry){
+    var tx = pt.x - tapTry.x, ty = pt.y - tapTry.y;
+    if (tx*tx + ty*ty > 100) tapTry.moved = true;   // 10px 넘게 움직이면 글씨를 쓰는 중
+  }
+  var dx = pt.x - prev.x, dy = pt.y - prev.y;
+  if (dx*dx + dy*dy < 1.6) return;
+  curStroke.push(pt);
+  redraw();
+}, { passive:false });
+
+function endStroke(e){
+  if (!drawing) return;
+  drawing = false;
+  var st = curStroke;
+  curStroke = null;
+  var tap = tapTry;
+  tapTry = null;
+  if (st && st.length){
+    var bb = Ink.bboxOf([st]);
+    // 우연히 스친 아주 작은 점은 버린다
+    if (bb.w < 8 && bb.h < 8) strokes.pop();
+  }
+  if (tap && !tap.moved){
+    /* 짧은 탭: 칸 선택 / 받아올림 메모 순환 (앞서 쓴 글씨는 먼저 칸에 반영) */
+    if (strokes.length) commitInk(false);
+    if (tap.kind === 'cell') setSel(tap.i);
+    else cycleMemo(tap.i);
+    redraw();
+    return;
+  }
+  scheduleIdle();
+}
+$('card').addEventListener('pointerup', endStroke);
+$('card').addEventListener('pointercancel', endStroke);
+window.addEventListener('pointerup', endStroke);
+$('card').addEventListener('pointerleave', function(e){ /* 캡처 중이면 계속 그린다 */ });
+$('card').addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+/* =========================================================
+   5. 퀴즈 진행
+   ========================================================= */
+/* 화면이 저절로 꺼지지 않도록 (지원하는 브라우저에서만) */
+var wakeLock = null;
+function keepAwake(on){
+  try {
+    if (on){
+      if (!wakeLock && navigator.wakeLock && navigator.wakeLock.request){
+        navigator.wakeLock.request('screen').then(function(sentinel){
+          wakeLock = sentinel;
+          sentinel.addEventListener('release', function(){ if (wakeLock === sentinel) wakeLock = null; });
+        }).catch(function(){});
+      }
+    } else if (wakeLock){
+      wakeLock.release().catch(function(){});
+      wakeLock = null;
+    }
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) return;
+  if (!$('scr-quiz').classList.contains('off')) keepAwake(true);
+});
+
+function startQuiz(){
+  state.problems = makeSet(state.type, state.level, state.count);
+  state.idx = 0;
+  state.results = [];
+  strokes = [];
+  lastBatch = null;
+  clearIdle();
+  cancelFade();
+  Ink.build();          // 손글씨 템플릿 미리 만들기
+  showScreen('scr-quiz');
+  keepAwake(true);
+  sizeCanvas();
+  loadProblem();
+}
+
+function loadProblem(){
+  state.locked = false;
+  strokes = [];
+  lastBatch = null;
+  clearIdle();
+  cancelFade();
+  var p = state.problems[state.idx];
+  $('progNow').textContent = String(state.idx + 1);
+  $('progAll').textContent = String(state.problems.length);
+  $('badge').textContent = typeLabel(p.type) + ' · ' + levelLabel(p.level || state.level);
+  $('barFill').style.width = Math.round((state.idx / state.problems.length) * 100) + '%';
+  renderSheet(p);     // 자릿수 칸·받아올림 메모 새로 만들기 (1의 자리 칸 선택)
+  var fb = $('feedback');
+  fb.className = 'feedback off';
+  fb.innerHTML = '';
+  $('btnCheck').textContent = '정답 확인';
+  $('btnCheck').classList.remove('btn-blue');
+  $('btnCheck').classList.add('btn-green');
+  redraw();
+  requestAnimationFrame(sizeCanvas);
+}
+
+function checkAnswer(){
+  if (state.locked) return;
+  commitInk(false);
+  var p = state.problems[state.idx];
+  var given = answerString();
+  var correct = given !== '' && Number(given) === p.answer;
+  state.locked = true;
+  state.results.push({ p:p, given:given, correct:correct });
+
+  var fb = $('feedback');
+  var last = state.idx >= state.problems.length - 1;
+  var nextLabel = last ? '결과 보기 ▶' : '다음 문제 ▶';
+  var html = '';
+  if (correct){
+    fb.className = 'feedback ok';
+    html += '<div class="mark">⭕</div>';
+    html += '<div class="msg">참 잘하셨어요!<br>정답입니다</div>';
+    html += '<div class="sub">' + exprText(p) + ' = ' + p.answer + '</div>';
+  } else if (!given){
+    fb.className = 'feedback no';
+    html += '<div class="mark">💡</div>';
+    html += '<div class="msg">괜찮아요.<br>정답은 ' + p.answer + '예요</div>';
+    html += '<div class="sub">' + exprText(p) + ' = ' + p.answer + '</div>';
+  } else {
+    fb.className = 'feedback no';
+    html += '<div class="mark">❌</div>';
+    html += '<div class="msg">아쉬워요.<br>정답은 ' + p.answer + '예요</div>';
+    html += '<div class="sub">내가 쓴 답: ' + given + '</div>';
+  }
+  html += '<button class="next" type="button" id="btnNext">' + nextLabel + '</button>';
+  fb.innerHTML = html;
+  fb.classList.remove('off');
+  $('btnNext').addEventListener('click', nextProblem);
+}
+
+function nextProblem(){
+  if (state.idx >= state.problems.length - 1){
+    showResult();
+    return;
+  }
+  state.idx++;
+  loadProblem();
+}
+
+function showResult(){
+  var total = state.results.length;
+  var right = state.results.filter(function(r){ return r.correct; }).length;
+  var ratio = total ? right/total : 0;
+  $('resEmoji').textContent = ratio === 1 ? '🏆' : ratio >= 0.8 ? '🎉' : ratio >= 0.5 ? '👍' : '🌱';
+  $('resScore').textContent = total + '문제 중 ' + right + '문제 맞히셨어요!';
+  var msg;
+  if (ratio === 1) msg = '완벽해요! 오늘 머리가 아주 맑으시네요.';
+  else if (ratio >= 0.8) msg = '아주 잘하셨어요. 이 정도면 충분해요!';
+  else if (ratio >= 0.5) msg = '잘하고 계세요. 조금만 더 하면 더 좋아져요.';
+  else msg = '괜찮아요. 하나씩 천천히 하면 늘어요.';
+  $('resMsg').textContent = msg;
+
+  var wrong = state.results.filter(function(r){ return !r.correct; });
+  var list = $('resWrong');
+  list.innerHTML = '';
+  if (!wrong.length){
+    $('resWrongCard').classList.add('off');
+  } else {
+    $('resWrongCard').classList.remove('off');
+    wrong.forEach(function(r){
+      var li = document.createElement('li');
+      var got = r.given ? '내 답: ' + r.given : '내 답: 없음';
+      li.innerHTML = '<span class="expr">' + exprText(r.p) + ' = ' + r.p.answer + '</span><span class="got">' + got + '</span>';
+      list.appendChild(li);
+    });
+  }
+  showScreen('scr-result');
+  keepAwake(false);
+  $('barFill').style.width = '100%';
+}
+
+/* =========================================================
+   6. 버튼 연결
+   ========================================================= */
+$('btnStart').addEventListener('click', function(){
+  saveSettings();
+  startQuiz();
+});
+$('btnHome').addEventListener('click', function(){
+  clearIdle(); cancelFade();
+  strokes = []; drawing = false; curStroke = null;
+  keepAwake(false);
+  showScreen('scr-start');
+});
+$('btnHome2').addEventListener('click', function(){ showScreen('scr-start'); });
+$('btnAgain').addEventListener('click', function(){ startQuiz(); });
+
+$('btnCheck').addEventListener('click', function(){ checkAnswer(); });
+
+/* 지우기: 한 번 누르면 한 칸, 길게(0.6초) 또는 두 번 누르면 전부(메모 포함) */
+var eraseTimer = null, eraseLongFired = false, lastEraseTime = 0;
+var eraseBtn = $('btnErase');
+function eraseStart(e){
+  if (state.locked) return;
+  eraseLongFired = false;
+  eraseTimer = setTimeout(function(){
+    eraseLongFired = true;
+    clearAllCells();
+  }, 600);
+}
+function eraseEnd(e){
+  if (eraseTimer){ clearTimeout(eraseTimer); eraseTimer = null; }
+  if (state.locked) return;
+  if (eraseLongFired) return;
+  var now = Date.now();
+  var dbl = now - lastEraseTime < 360;
+  lastEraseTime = now;
+  clearIdle(); cancelFade();
+  if (strokes.length){
+    strokes = []; lastBatch = null; redraw();
+    return;   // 아직 인식하지 않은 필기를 지우는 중이면 칸은 그대로 둔다
+  }
+  lastBatch = null;
+  if (dbl) clearAllCells();
+  else eraseOneCell();
+}
+eraseBtn.addEventListener('pointerdown', eraseStart);
+eraseBtn.addEventListener('pointerup', eraseEnd);
+eraseBtn.addEventListener('pointercancel', function(){
+  if (eraseTimer){ clearTimeout(eraseTimer); eraseTimer = null; }
+});
+
+/* 창 크기 변화 */
+var resizeTimer = null;
+function onResize(){
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){ sizeCanvas(); }, 120);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+
+/* =========================================================
+   7. 시작
+   ========================================================= */
+loadSettings();
+buildStartScreen();
+buildPad();
+showScreen('scr-start');
+
+/* 테스트·디버그용 공개 */
+window.MathApp = {
+  makeProblem: makeProblem,
+  makeSet: makeSet,
+  exprText: exprText,
+  recognizeStrokes: function(strokes){ return Ink.recognize(strokes); },
+  groupStrokes: Ink.groupStrokes,
+  classifyStrokes: Ink.classify,
+  buildTemplates: function(){ return Ink.build().length; },
+  templateList: function(){ return Ink.build(); },
+  answerString: answerString,
+  maxAnswerDigits: maxAnswerDigits,
+  renderSheet: renderSheet,
+  loadProblem: loadProblem,
+  putDigits: function(s){ return putDigits(s); },
+  eraseOneCell: eraseOneCell,
+  clearAllCells: clearAllCells,
+  cycleMemo: cycleMemo,
+  setSel: setSel,
+  state: state,
+  version: '1.1.0'
+};
+
+})();
+</script>
+</body>
+</html>
